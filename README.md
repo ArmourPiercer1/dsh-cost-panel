@@ -14,14 +14,7 @@ dsh plugin --profile web add git+https://github.com/ArmourPiercer1/dsh-cost-pane
 pnpm dsh plugin --profile web add git+https://github.com/ArmourPiercer1/dsh-cost-panel.git
 ```
 
-pnpm（11.x）默认禁止 git 源包执行构建脚本。首次安装会报 `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`，并把精确的白名单 key 打印在报错里——把该 key 抄进 profile 的 `pnpm-workspace.yaml`（如 `~/.dsh/profiles/web/pnpm-workspace.yaml`）的 `allowBuilds` 段，然后重跑同一条命令即可：
-
-```yaml
-allowBuilds:
-  dsh-cost-panel@https://codeload.github.com/ArmourPiercer1/dsh-cost-panel/tar.gz/<commit-sha>: true
-```
-
-该 key 绑定 commit 哈希（裸包名与通配符均不被接受）：仓库产生新提交后更新时，需再补 pnpm 新报错中的 key。放行后 `prepare` 脚本会在安装时自动构建 `lib/`，无需手动 build。
+仓库随源码提交了 `lib/` 构建产物，且包内没有安装脚本，因此安装无需构建、也无需任何 pnpm `allowBuilds` 白名单配置。
 
 ### 从本地源码目录安装（开发）
 
@@ -66,6 +59,8 @@ npm run typecheck
 
 注意：`tsconfig.json` 的 `paths` 将 `@deepseek-ai/dsh-client-*` 类型面指向本机 dsh checkout 的已构建 d.ts（这些客户端包无法从 npm 完整安装：`dsh-client-runtime` 依赖的 `dsh-compact` 等未在 npm 发布）。迁移机器后需更新这些绝对路径。
 
+`lib/` 是提交进仓库的构建产物（git 源安装直接使用它，安装时不再构建）：**修改源码后、提交/推送前必须先 `npm run build`**，否则仓库里会带着与源码不一致的过期产物，从 git 安装的人拿到的就是旧代码。
+
 客户端 bundle 为 CJS，包装在 `window.__ModuleLoader__.load({ id: "dsh-cost-panel", factory: ... })` 中；bundle 内 `require` 仅命中基线模块（`react`、`react/jsx-runtime`、`@deepseek-ai/dsh-client-ui-primitives`、`@deepseek-ai/dsh-client-runtime/client`），CSS 以注入式 `<style data-plugin="dsh-cost-panel">` 内联。
 
 ---
@@ -82,14 +77,7 @@ From GitHub:
 dsh plugin --profile web add git+https://github.com/ArmourPiercer1/dsh-cost-panel.git
 ```
 
-pnpm (11.x) blocks build scripts for git-hosted packages by default. The first install fails with `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED` and prints the exact allowlist key — copy that key into `allowBuilds` in the profile's `pnpm-workspace.yaml` (e.g. `~/.dsh/profiles/web/pnpm-workspace.yaml`), then re-run the same command:
-
-```yaml
-allowBuilds:
-  dsh-cost-panel@https://codeload.github.com/ArmourPiercer1/dsh-cost-panel/tar.gz/<commit-sha>: true
-```
-
-The key is pinned to the commit hash (bare names and wildcards are not accepted): after a new commit, add the key from pnpm's fresh error when updating. Once allowed, the `prepare` script builds `lib/` at install time — no manual build step.
+The repository ships its `lib/` build artifacts alongside the source, and the package declares no install scripts — installing from git needs no build step and no pnpm `allowBuilds` allowlist entry.
 
 From a local source checkout (development):
 
@@ -127,5 +115,7 @@ npm run typecheck
 ```
 
 Note: `tsconfig.json` `paths` point the `@deepseek-ai/dsh-client-*` type faces at a local, built dsh checkout — those client packages are not fully installable from npm (`dsh-client-runtime` depends on unpublished packages such as `dsh-compact`). Update the absolute paths when moving machines.
+
+`lib/` is committed build output (git-source installs use it directly; nothing is built at install time): **after changing source, run `npm run build` before committing/pushing**, or git installs will pick up stale artifacts that don't match the source.
 
 The client bundle is CJS wrapped in `window.__ModuleLoader__.load({ id: "dsh-cost-panel", factory: ... })`; its `require` calls hit baseline modules only (`react`, `react/jsx-runtime`, `@deepseek-ai/dsh-client-ui-primitives`, `@deepseek-ai/dsh-client-runtime/client`), and CSS is inlined as an injected `<style data-plugin="dsh-cost-panel">`.

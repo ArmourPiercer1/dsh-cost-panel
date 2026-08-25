@@ -32,7 +32,6 @@
   },
   "scripts": {
     "build": "node build/node.mjs && node build/client.mjs && node build/types.mjs",
-    "prepare": "node build/node.mjs && node build/client.mjs && node build/types.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
