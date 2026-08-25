@@ -232,9 +232,17 @@ export function apply(ctx: Context, config: Config): void {
   }, 'cost-panel: sweep')
 
   // ── the JSON face, while a web server answers ──────────────────────────────
-  const webServer = ctx.get('webServer') as WebServerLike | undefined
-  if (webServer !== undefined) {
-    ctx.effect(() => {
+  // `webServer` is provided by a sibling fiber that starts in parallel with
+  // ours (the web-app bundle's webserver row, itself waiting on webStartup),
+  // so a one-shot read can legitimately miss it: whichever entry's import
+  // settles first wins the race, and that order is filesystem-timing
+  // dependent (a Windows profile-local install settles before the host
+  // bundle's chain; the same plugin wins it the other way on WSL). The
+  // deferred seam waits for the service regardless of activation order, and
+  // the route disposer is collected on whichever fiber registered the
+  // routes, so an unload removes them either way.
+  const registerJsonRoutes = (scope: Context, webServer: WebServerLike): void => {
+    scope.effect(() => {
       const report = webServer.register({
         kind: 'exact',
         path: REPORT_PATH,
@@ -268,6 +276,14 @@ export function apply(ctx: Context, config: Config): void {
         refetch()
       }
     }, 'cost-panel: json routes')
+  }
+  const webServer = ctx.get('webServer') as WebServerLike | undefined
+  if (webServer !== undefined) {
+    registerJsonRoutes(ctx, webServer)
+  } else {
+    ctx.inject(['webServer'], (wctx) => {
+      registerJsonRoutes(wctx, wctx.get('webServer') as WebServerLike)
+    })
   }
 }
 
