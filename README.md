@@ -6,6 +6,25 @@ DSH 插件：统计你的会话历史 API 开支。会话头部显示一个费�
 
 ## 安装
 
+### 从 GitHub 安装
+
+```sh
+dsh plugin --profile web add git+https://github.com/ArmourPiercer1/dsh-cost-panel.git
+# 在 deepseek-harness checkout 内等价于：
+pnpm dsh plugin --profile web add git+https://github.com/ArmourPiercer1/dsh-cost-panel.git
+```
+
+pnpm（11.x）默认禁止 git 源包执行构建脚本。首次安装会报 `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED`，并把精确的白名单 key 打印在报错里——把该 key 抄进 profile 的 `pnpm-workspace.yaml`（如 `~/.dsh/profiles/web/pnpm-workspace.yaml`）的 `allowBuilds` 段，然后重跑同一条命令即可：
+
+```yaml
+allowBuilds:
+  dsh-cost-panel@https://codeload.github.com/ArmourPiercer1/dsh-cost-panel/tar.gz/<commit-sha>: true
+```
+
+该 key 绑定 commit 哈希（裸包名与通配符均不被接受）：仓库产生新提交后更新时，需再补 pnpm 新报错中的 key。放行后 `prepare` 脚本会在安装时自动构建 `lib/`，无需手动 build。
+
+### 从本地源码目录安装（开发）
+
 ```sh
 dsh plugin --profile web add /path/to/cost-panel
 # 在 deepseek-harness checkout 内等价于：
@@ -56,6 +75,23 @@ npm run typecheck
 DSH plugin that tallies your API spend from session history. A chip in the conversation header shows the **total spend** when collapsed; clicking expands a per-provider / per-model breakdown. A **spend-by-time** panel at the sidebar foot (collapsed by default to one line — cost, window label, amount) filters all sessions by preset or exact date range. A card under **Settings → Plugins** configures pricing: auto-fetch from your configured providers, cache TTL, a manual price table, and a list of unpriced usage.
 
 ### Install
+
+From GitHub:
+
+```sh
+dsh plugin --profile web add git+https://github.com/ArmourPiercer1/dsh-cost-panel.git
+```
+
+pnpm (11.x) blocks build scripts for git-hosted packages by default. The first install fails with `ERR_PNPM_GIT_DEP_PREPARE_NOT_ALLOWED` and prints the exact allowlist key — copy that key into `allowBuilds` in the profile's `pnpm-workspace.yaml` (e.g. `~/.dsh/profiles/web/pnpm-workspace.yaml`), then re-run the same command:
+
+```yaml
+allowBuilds:
+  dsh-cost-panel@https://codeload.github.com/ArmourPiercer1/dsh-cost-panel/tar.gz/<commit-sha>: true
+```
+
+The key is pinned to the commit hash (bare names and wildcards are not accepted): after a new commit, add the key from pnpm's fresh error when updating. Once allowed, the `prepare` script builds `lib/` at install time — no manual build step.
+
+From a local source checkout (development):
 
 ```sh
 dsh plugin --profile web add /path/to/cost-panel
