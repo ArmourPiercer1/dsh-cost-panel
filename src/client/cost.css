@@ -1,0 +1,784 @@
+/*
+ * dsh-cost-panel — plugin-owned styles. Global stylesheet (no CSS modules):
+ * every class carries the dsh-costp- prefix so it cannot collide with the
+ * shell or other plugin bundles. Injected once by the client bundle's
+ * factory, like the shell's own plugin styles.
+ */
+
+/* ── header chip ─────────────────────────────────────────────────────────── */
+
+.dsh-costp-root {
+  position: relative;
+}
+
+.dsh-costp-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  padding: 3px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.dsh-costp-trigger:hover,
+.dsh-costp-trigger:focus-visible {
+  color: var(--dsw-alias-label-secondary);
+}
+
+.dsh-costp-triggerOpen {
+  background: var(--dsw-alias-fill-l2);
+  color: var(--dsw-alias-label-primary);
+}
+
+.dsh-costp-trigger svg {
+  transition: transform 120ms ease;
+}
+
+.dsh-costp-triggerOpen svg {
+  transform: rotate(180deg);
+}
+
+.dsh-costp-amount {
+  font-weight: 600;
+}
+
+/* ── popover ─────────────────────────────────────────────────────────────── */
+
+/* The sheet is portaled to document.body and positioned fixed from the
+   chip's rect (top/left/maxHeight set inline by CostPanel): the
+   conversation root's overflow:hidden would clip an in-flow popover. */
+.dsh-costp-pop {
+  position: fixed;
+  z-index: 100;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 400px;
+  max-width: calc(100vw - 32px);
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  background: var(--dsw-specific-menu);
+  --dsh-scrollbar-thumb: var(--dsw-alias-scrollbar-bg-l2);
+  --dsh-scrollbar-thumb-hover: var(--dsw-alias-scrollbar-hover-l2);
+  box-shadow: var(--dsw-shadow-lv3);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dsh-costp-totalRow {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.dsh-costp-totalUsd {
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-costp-totalSub {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+}
+
+.dsh-costp-tokenRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-costp-warn {
+  color: var(--dsw-alias-label-secondary);
+  background: var(--dsw-alias-fill-l2);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+.dsh-costp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dsh-costp-providerRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 6px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+.dsh-costp-providerRow:hover {
+  background: var(--dsw-alias-fill-l2);
+}
+
+.dsh-costp-providerName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dsh-costp-usd {
+  flex: none;
+  color: var(--dsw-alias-label-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-costp-modelRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 6px 3px 18px;
+  border-radius: 7px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+}
+
+.dsh-costp-modelRow:hover {
+  background: var(--dsw-alias-fill-l2);
+}
+
+.dsh-costp-modelName {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--dsw-font-mono);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dsh-costp-modelTokens {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-costp-badge {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--dsw-alias-fill-l2);
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.dsh-costp-badgeWarn {
+  background: var(--dsw-alias-fill-l2);
+  color: var(--dsw-alias-label-secondary);
+}
+
+.dsh-costp-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  border-top: 1px solid var(--dsw-alias-border-l2);
+  padding-top: 8px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+}
+
+.dsh-costp-footerNote {
+  flex-basis: 100%;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+}
+
+.dsh-costp-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.dsh-costp-refresh:hover,
+.dsh-costp-refresh:focus-visible {
+  color: var(--dsw-alias-label-primary);
+  border-color: var(--dsw-alias-label-tertiary);
+}
+
+.dsh-costp-refresh[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* ── settings card ───────────────────────────────────────────────────────── */
+
+.dsh-costp-card {
+  list-style: none;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 12px;
+  background: var(--dsw-alias-bg-layer-3);
+  transition: border-color .16s, background .16s;
+}
+
+.dsh-costp-card:hover {
+  border-color: var(--dsw-alias-label-dimmed);
+}
+
+.dsh-costp-cardOpen {
+  background: var(--dsw-alias-bg-layer-2);
+  border-color: var(--dsw-alias-label-dimmed);
+}
+
+.dsh-costp-cardUnavailable {
+  margin: 0;
+  padding: 14px 16px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+}
+
+.dsh-costp-cardHeader {
+  width: 100%;
+  appearance: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+
+.dsh-costp-cardHeader:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: -2px;
+}
+
+.dsh-costp-cardHeadText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dsh-costp-cardTitle {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--dsw-alias-label-primary);
+}
+
+.dsh-costp-cardDesc {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.dsh-costp-chevron {
+  flex: none;
+  color: var(--dsw-alias-label-tertiary);
+  transition: transform .16s ease;
+}
+
+.dsh-costp-chevronOpen {
+  transform: rotate(180deg);
+}
+
+.dsh-costp-cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 0 16px 16px;
+}
+
+.dsh-costp-cardActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.dsh-costp-dirty {
+  flex: none;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+}
+
+.dsh-costp-btn {
+  padding: 3px 12px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.dsh-costp-btn:hover:not([disabled]),
+.dsh-costp-btn:focus-visible:not([disabled]) {
+  color: var(--dsw-alias-label-primary);
+  border-color: var(--dsw-alias-label-tertiary);
+}
+
+.dsh-costp-btn[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dsh-costp-btnPrimary {
+  background: var(--dsw-alias-brand-primary);
+  border-color: var(--dsw-alias-brand-primary);
+  color: #fff;
+}
+
+.dsh-costp-btnPrimary:hover:not([disabled]) {
+  color: #fff;
+  border-color: var(--dsw-alias-brand-primary);
+  opacity: 0.9;
+}
+
+.dsh-costp-addRowBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: start;
+  padding: 3px 8px;
+  border: 1px dashed var(--dsw-alias-border-l2);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.dsh-costp-addRowBtn:hover:not([disabled]),
+.dsh-costp-addRowBtn:focus-visible:not([disabled]) {
+  color: var(--dsw-alias-label-primary);
+  border-color: var(--dsw-alias-label-tertiary);
+}
+
+.dsh-costp-addRowBtn[disabled] {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dsh-costp-error {
+  color: var(--dsw-alias-label-error);
+  font-size: 11px;
+}
+
+.dsh-costp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dsh-costp-fieldLabel {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dsh-costp-fieldHint {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+}
+
+.dsh-costp-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+}
+
+.dsh-costp-check input {
+  flex: none;
+  margin: 2px 0 0;
+  accent-color: var(--dsw-alias-brand-primary);
+}
+
+.dsh-costp-checkText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.dsh-costp-input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px 8px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-module-platform);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dsh-costp-input:focus-visible {
+  outline: 1px solid var(--dsw-alias-brand-primary);
+  outline-offset: 0;
+}
+
+.dsh-costp-inputNarrow {
+  width: 96px;
+}
+
+/* price table */
+
+.dsh-costp-table {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dsh-costp-tableHead,
+.dsh-costp-tableRow {
+  display: grid;
+  grid-template-columns: minmax(100px, 1fr) minmax(130px, 1.3fr) repeat(4, minmax(64px, 1fr)) 28px;
+  align-items: center;
+  gap: 6px;
+}
+
+.dsh-costp-tableHead {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 0 4px;
+}
+
+.dsh-costp-tableRow {
+  padding: 0 4px;
+  border-radius: 6px;
+}
+
+.dsh-costp-tableRow:hover {
+  background: var(--dsw-alias-fill-l2);
+}
+
+.dsh-costp-remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+}
+
+.dsh-costp-remove:hover:not([disabled]),
+.dsh-costp-remove:focus-visible:not([disabled]) {
+  color: var(--dsw-alias-label-error);
+  background: var(--dsw-alias-fill-l2);
+}
+
+.dsh-costp-remove[disabled] {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.dsh-costp-unpriced {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dsh-costp-unpricedTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dsh-costp-unpricedList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dsh-costp-unpricedRow {
+  display: grid;
+  grid-template-columns: minmax(80px, 0.8fr) minmax(0, 1.6fr) auto;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--dsw-alias-label-secondary);
+}
+
+.dsh-costp-unpricedRow code {
+  font-family: var(--dsw-font-mono);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dsh-costp-unpricedTokens {
+  color: var(--dsw-alias-label-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── sidebar spend widget (sidebar.footer.action) ─────────────────────────── */
+
+/* Rail seat: the shell centers 36px control boxes 10px from the rail's left
+   edge, so the button matches that geometry instead of the wide column's. */
+.dsh-costp-sideRail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dsh-costp-sideRail:hover,
+.dsh-costp-sideRail:focus-visible {
+  background: var(--dsw-alias-fill-l2);
+  color: var(--dsw-alias-label-primary);
+  outline: none;
+}
+
+/* Collapsed-by-default seat: one line — cost, the window's label, amount. */
+.dsh-costp-sideCollapsed {
+  box-sizing: border-box;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  padding: 6px 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  line-height: 18px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dsh-costp-sideCollapsed:hover,
+.dsh-costp-sideCollapsed:focus-visible {
+  border-color: var(--dsw-alias-brand-primary);
+  outline: none;
+}
+
+.dsh-costp-sideCost {
+  flex: 0 0 auto;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 11px;
+}
+
+.dsh-costp-sideLabel {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.dsh-costp-sideAmount {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Wide seat: a compact time-filtered total panel above the settings row. */
+.dsh-costp-side {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 10px;
+  background: var(--dsw-alias-bg-layer-2);
+  color: var(--dsw-alias-label-primary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.dsh-costp-sideHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dsh-costp-sideTitle {
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dsh-costp-sideCollapseBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--dsw-alias-label-tertiary);
+  cursor: pointer;
+}
+
+.dsh-costp-sideCollapseBtn:hover,
+.dsh-costp-sideCollapseBtn:focus-visible {
+  background: var(--dsw-alias-fill-l2);
+  color: var(--dsw-alias-label-primary);
+  outline: none;
+}
+
+.dsh-costp-sidePresetRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.dsh-costp-sidePresetLabel {
+  margin-right: 2px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.dsh-costp-sidePreset {
+  padding: 1px 8px;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.dsh-costp-sidePreset:hover,
+.dsh-costp-sidePreset:focus-visible {
+  color: var(--dsw-alias-label-primary);
+  outline: none;
+}
+
+.dsh-costp-sidePresetActive,
+.dsh-costp-sidePresetActive:hover,
+.dsh-costp-sidePresetActive:focus-visible {
+  border-color: var(--dsw-alias-brand-primary);
+  background: var(--dsw-alias-fill-l2);
+  color: var(--dsw-alias-brand-primary);
+  outline: none;
+}
+
+.dsh-costp-sideRange {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dsh-costp-sideDateRow {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dsh-costp-sideDateLabel {
+  flex: 0 0 auto;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 10px;
+  line-height: 14px;
+}
+
+/* The SegmentedDate input: three digit boxes (year / month / day). */
+.dsh-costp-sideSegs {
+  display: flex;
+  gap: 2px;
+}
+
+.dsh-costp-sideSeg {
+  box-sizing: border-box;
+  width: 1.8em;
+  padding: 2px 0;
+  border: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 6px;
+  background: var(--dsw-alias-bg-module-platform);
+  color: var(--dsw-alias-label-primary);
+  font-size: 11px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.dsh-costp-sideSeg:focus-visible {
+  outline: 1px solid var(--dsw-alias-brand-primary);
+  outline-offset: 0;
+}
+
+.dsh-costp-sideSegYear {
+  width: 3.6em;
+}
+
+.dsh-costp-sideSegMonth {
+  width: 1.8em;
+}
+
+.dsh-costp-sideTotal {
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dsh-costp-sideMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  color: var(--dsw-alias-label-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}

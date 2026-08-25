@@ -1,0 +1,6 @@
+# The dsh-cost-panel bundle layer: mounts the cost engine (host half) and
+# declares the browser half through the package's dsh.client manifest, which
+# the client-modules row scans from this enabled Loader entry.
+- insert:
+    - id: cost-panel
+      name: dsh-cost-panel
