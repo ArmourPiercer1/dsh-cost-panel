@@ -35,14 +35,21 @@ export interface Config {
 }
 /** Schema for the section; doubles as the loader's config validation. */
 export declare const ConfigSchema: z<Config>;
+/**
+ * The same schema under the name the cordis registry reads (`plugin.Config`).
+ * Without it the row config bypasses validation and arrives at `apply` as
+ * `undefined`, which a deferred seam can no longer cover.
+ */
+export declare const Config: z<Config>;
 /** The settings namespace both halves join on. */
 export declare const NS: import("@deepseek-ai/dsh-settings").SettingsNamespace;
 /**
  * Plugin entry: wires the engine, the section, the probe loop, and the JSON
- * routes. Every capability is looked up rather than injected, so the same row
- * mounts on a web deployment, a TUI, or a headless profile without a loader
- * change.
+ * routes. Every capability is looked up first and, when its provider fiber
+ * has not settled by apply time, consumed through a deferred `ctx.inject`
+ * seam, so the same row mounts on a web deployment, a TUI, or a headless
+ * profile without a loader change and independent of activation order.
  * @param ctx - the plugin context.
- * @param config - the validated composition entry.
+ * @param config - the validated composition entry (defaults applied).
  */
 export declare function apply(ctx: Context, config: Config): void;
