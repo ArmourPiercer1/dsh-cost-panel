@@ -57,6 +57,12 @@ export const ConfigSchema: z<Config> = z.object({
   autoFetchTtlHours: z.number().min(1).max(24 * 30).default(24),
   prices: z.dict(PriceCard).default({}),
 })
+/**
+ * The same schema under the name the cordis registry reads (`plugin.Config`).
+ * Without it the row config bypasses validation and arrives at `apply` as
+ * `undefined`, which a deferred seam can no longer cover.
+ */
+export const Config: z<Config> = ConfigSchema
 
 /** The settings namespace both halves join on. */
 export const NS = settingsNamespace('cost-panel')
@@ -106,11 +112,12 @@ interface WebServerLike {
 
 /**
  * Plugin entry: wires the engine, the section, the probe loop, and the JSON
- * routes. Every capability is looked up rather than injected, so the same row
- * mounts on a web deployment, a TUI, or a headless profile without a loader
- * change.
+ * routes. Every capability is looked up first and, when its provider fiber
+ * has not settled by apply time, consumed through a deferred `ctx.inject`
+ * seam, so the same row mounts on a web deployment, a TUI, or a headless
+ * profile without a loader change and independent of activation order.
  * @param ctx - the plugin context.
- * @param config - the validated composition entry.
+ * @param config - the validated composition entry (defaults applied).
  */
 export function apply(ctx: Context, config: Config): void {
   let source = () => config
@@ -166,6 +173,10 @@ export function apply(ctx: Context, config: Config): void {
         if (!knownRoutes.has(provider)) delete previous[key]
       }
       persistAutoStore({ fetchedAt: Date.now(), prices: previous, results })
+    } catch (error) {
+      // A whole-round failure costs the round, not the host: every caller
+      // fires-and-forgets this, so a rejection here would be unhandled.
+      ctx.logger.warn('cost-panel: probe round failed', error)
     } finally {
       probing = false
     }
@@ -216,9 +227,20 @@ export function apply(ctx: Context, config: Config): void {
   ctx.effect(() => {
     let interval: ReturnType<typeof setInterval> | null = null
     const first = setTimeout(() => {
+      // A bad pass must not take the host process down: an uncaught throw in
+      // a timer callback or an unhandled rejection both kill `dsh web`, so
+      // every failure path here logs and the sweep goes on.
       const tick = (): void => {
-        if (engine !== null && !engine.isScanning) void engine.refresh()
-        if (source().autoFetch && !autoFresh()) void probeRound()
+        try {
+          if (engine !== null && !engine.isScanning) void engine.refresh().catch((error) => {
+            ctx.logger.warn('cost-panel: sweep scan failed', error)
+          })
+          if (source().autoFetch && !autoFresh()) void probeRound().catch((error) => {
+            ctx.logger.warn('cost-panel: probe round failed', error)
+          })
+        } catch (error) {
+          ctx.logger.warn('cost-panel: sweep tick failed', error)
+        }
       }
       tick()
       interval = setInterval(tick, SWEEP_INTERVAL_MS)
